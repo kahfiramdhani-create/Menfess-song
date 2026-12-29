@@ -12,17 +12,22 @@ export default async function Home({ searchParams }) {
 
   return (
     <main>
+      <header className="hero">
+        <h1>Ada lagu yang belum sampai</h1>
+        <p>Buka amplopnya. Siapa tahu salah satunya untukmu.</p>
+      </header>
       <form className="search">
         <input name="cari" defaultValue={cari} placeholder="Cari namamu…" />
         <button className="btn">Cari</button>
       </form>
       {error && <p>Surat gagal dimuat. Cek pengaturan Supabase.</p>}
-      {data?.length === 0 && <p>Belum ada surat.</p>}
+      {data?.length === 0 && <p className="empty">{cari ? `Belum ada surat untuk “${cari}”.` : 'Langit masih kosong. Kirim surat pertama.'}</p>}
       <div className="sky">
         {data?.map((l, i) => (
           <a key={l.id} href={`/surat/${l.id}`} className="envelope"
              style={{ animationDelay: `-${(i % 7) * 0.9}s`, animationDuration: `${5 + (i % 4)}s` }}>
-            <span>Untuk: {l.to_name}</span>
+            <i className="seal" aria-hidden="true">♪</i>
+            <span>Untuk {l.to_name}</span>
           </a>
         ))}
       </div>

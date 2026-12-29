@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { allowed } from '@/lib/limit';
 
 const KATA_KASAR = ['anjing', 'bangsat', 'kontol', 'memek'];
 const fail = (error, status = 400) => Response.json({ error }, { status });
@@ -16,6 +17,9 @@ export async function POST(req) {
   if (!Number.isSafeInteger(trackId)) return fail('Pilih lagu dulu');
   const all = `${to} ${from} ${message}`.toLowerCase();
   if (KATA_KASAR.some((w) => new RegExp(`\\b${w}\\b`).test(all))) return fail('Ada kata kasar');
+
+  if (!(await allowed(req, 'kirim', 5, 3600)))
+    return fail('Belum bisa mengirim. Maksimal 5 surat per jam.', 429);
 
   // Data lagu diambil ulang di server agar URL audio tidak bisa dipalsukan
   const res = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=ID`);
