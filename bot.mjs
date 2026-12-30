@@ -1,7 +1,7 @@
 // Jalankan: node --env-file=.env.local bot.mjs
 const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat, SITE_URL } = process.env;
 if (!token || !chat) throw new Error('Isi TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID di .env.local');
-const link = `${SITE_URL || 'http://127.0.0.1:3000'}/admin`;
+const link = `${SITE_URL || 'https://menfess-song.vercel.app'}/admin`;
 const api = (method, body) =>
   fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
