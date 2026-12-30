@@ -23,7 +23,7 @@ export default async function Page({ params }) {
     .eq('reply_to', id).eq('hidden', false).order('created_at').limit(50);
   const replies = res.data ?? [];
   const { data } = await db().from('letters')
-    .select('id,to_name,from_name,message,is_public,song_title,artist,preview_url,clip_start,clip_len,mood,hearts,reply_to')
+    .select('id,to_name,from_name,message,is_public,song_title,artist,preview_url,clip_start,clip_len,video_id,mood,hearts,reply_to')
     .eq('id', id).eq('hidden', false).maybeSingle();
   if (!data) notFound();
   return <Letter letter={data} replies={replies} />;

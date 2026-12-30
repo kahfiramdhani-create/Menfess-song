@@ -1,13 +1,13 @@
 import './globals.css';
 
 export const metadata = { title: 'Surat Berlagu', description: 'Kirim menfess dengan lagu' };
-export const viewport = { themeColor: '#232a5c' };
+export const viewport = { themeColor: '#f3ead8' };
 
 export default function Layout({ children }) {
   return (
     <html lang="id">
       <head>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Kalam:wght@400;700&display=swap" />
       </head>
       <body>
         <nav>

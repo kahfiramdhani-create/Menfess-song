@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { allowed } from '@/lib/limit';
+import { lookup } from '@/lib/youtube';
 import { MOODS } from '@/lib/mood';
 
 const KATA_KASAR = ['anjing', 'bangsat', 'kontol', 'memek'];
@@ -10,13 +11,14 @@ export async function POST(req) {
   const to = String(body?.to ?? '').trim();
   const from = String(body?.from ?? '').trim();
   const message = String(body?.message ?? '').trim();
-  const len = [10, 20, 30].includes(body?.len) ? body.len : 30;
-  const start = Math.min(30 - len, Math.max(0, Math.floor(Number(body?.start) || 0)));
-  const trackId = Number(body?.trackId);
+  const videoId = String(body?.videoId ?? '');
+  const start = Math.floor(Number(body?.start));
+  const len = Math.floor(Number(body?.end)) - start;
 
   if (!to || to.length > 40 || from.length > 40) return fail('Nama maksimal 40 huruf');
   if (!message || message.length > 500) return fail('Pesan 1 sampai 500 huruf');
-  if (!Number.isSafeInteger(trackId)) return fail('Pilih lagu dulu');
+  if (!/^[\w-]{11}$/.test(videoId)) return fail('Pilih lagu dulu');
+  if (!(start >= 0 && start <= 36000 && len >= 5 && len <= 600)) return fail('Potongan lagu harus 5 detik sampai 10 menit');
   const all = `${to} ${from} ${message}`.toLowerCase();
   if (KATA_KASAR.some((w) => new RegExp(`\\b${w}\\b`).test(all))) return fail('Ada kata kasar');
 
@@ -41,10 +43,9 @@ export async function POST(req) {
     replyTo = parent.id;
   }
 
-  // Data lagu diambil ulang di server agar URL audio tidak bisa dipalsukan
-  const res = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=ID`);
-  const song = res.ok ? (await res.json()).results?.[0] : null;
-  if (!song?.previewUrl) return fail('Lagu tidak ditemukan');
+  // Data lagu diambil ulang di server
+  const song = await lookup(videoId);
+  if (!song) return fail('Video tidak bisa diputar di website lain');
 
   const { data, error } = await db().from('letters').insert({
     to_name: to, from_name: from || null, message,
@@ -52,8 +53,8 @@ export async function POST(req) {
     reply_to: replyTo,
     open_at: replyTo ? null : openAt,
     mood: Object.hasOwn(MOODS, body.mood) ? body.mood : 'naksir',
-    track_id: trackId, song_title: song.trackName, artist: song.artistName,
-    artwork: song.artworkUrl100, preview_url: song.previewUrl, clip_start: start, clip_len: len,
+    video_id: videoId, song_title: song.title, artist: song.artist,
+    artwork: song.artwork, clip_start: start, clip_len: len,
   }).select('id').single();
 
   if (error) return fail('Gagal menyimpan surat', 500);

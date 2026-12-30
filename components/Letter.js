@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { makeStory } from '@/lib/story';
+import YouTube from './YouTube';
 
 export default function Letter({ letter, replies }) {
   const [open, setOpen] = useState(false);
@@ -8,9 +9,11 @@ export default function Letter({ letter, replies }) {
   const [hearts, setHearts] = useState(letter.hearts);
   const [liked, setLiked] = useState(false);
   const audio = useRef(null);
+  const video = useRef(null);
   const start = letter.clip_start;
 
   function play() {
+    if (letter.video_id) return video.current?.play();
     audio.current.currentTime = start;
     audio.current.play().catch(() => {});
   }
@@ -40,8 +43,8 @@ export default function Letter({ letter, replies }) {
 
   return (
     <main className="center">
-      <audio ref={audio} src={letter.preview_url}
-             onTimeUpdate={(e) => e.target.currentTime >= start + letter.clip_len && e.target.pause()} />
+      {!letter.video_id && <audio ref={audio} src={letter.preview_url}
+             onTimeUpdate={(e) => e.target.currentTime >= start + letter.clip_len && e.target.pause()} />}
       {!open ? (
         <button data-mood={letter.mood} className={`envelope big ${letter.is_public ? '' : 'sealed'}`}
                 onClick={() => { setOpen(true); play(); }}>
@@ -54,6 +57,9 @@ export default function Letter({ letter, replies }) {
           <p className="message">{letter.message}</p>
           <p>— {letter.from_name || 'Seseorang'}</p>
           <p>🎵 {letter.song_title} · {letter.artist}</p>
+          {letter.video_id && (
+            <YouTube ref={video} videoId={letter.video_id} start={start} end={start + letter.clip_len} autoPlay />
+          )}
           <button className="btn" onClick={play}>Putar lagi</button>{' '}
           <button className="btn heart" onClick={love} disabled={liked} aria-label="Beri hati">♥ {hearts}</button>{' '}
           <button className="btn" onClick={story}>Bagikan ke Story</button>{' '}
