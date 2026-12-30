@@ -15,6 +15,14 @@ export default function Layout({ children }) {
           <a className="btn" href="/tulis">Tulis surat</a>
         </nav>
         {children}
+        <footer>
+          <a href="/saran">Saran & masukan</a>
+          {process.env.SOCIABUZZ_URL && (
+            <a className="btn" href={process.env.SOCIABUZZ_URL} target="_blank" rel="noopener noreferrer">
+              ☕ Dukung kami
+            </a>
+          )}
+        </footer>
       </body>
     </html>
   );
